@@ -19,7 +19,7 @@
 				<a href="index.html" class="title"></a>
 				<nav>
 					<ul>
-						<li><a href="refraction_page.html" class="active">Refraction</a></li>
+						<li><a href="refraction_page.html" class="active">GLSL Shader Rendering</a></li>
 						<li><a href="index.html">Home</a></li>
 					</ul>
 				</nav>
@@ -31,30 +31,16 @@
 				<!-- Main -->
 					<section id="main" class="wrapper">
 						<div class="inner">
-							<h1 class="major">Making Refraction</h1>
-							<span class="image fit"><figure><img src="images/LightingShowcase.gif" alt="" /><figcaption style="font-size: 0.75em; text-align: center;"><i>Note: Due to GIF compression being lossy, this GIF has some artifacting that is not present in game.</i></figcaption></span>
-                            <br />
-                            <div id="code"></div>
-							<p>
-                                    One of my favorite and most challenging projects to date is Refraction. A fast CPU-based lighting engine and renderer. 
-                                In this project I extensively used a profiler to find slow portions of the code to optimize. Some of the major optimizations I made were 
-                                custom low byte data types, multi-threading the lighting calculations, I also precomputed as much as possible and added many early outs. 
-                                All of these optimizations allowed the lighting engine to run very efficiently even on lower-end computers.
-                                <br />
-                                <br />
-                                When optimizing it was very interesting getting to learn more about various optimization techniques and how I could apply them here. 
-                                I loved designing the architecture to make use of early outs, arranging the code in a way that allowed as many cases
-                                to leave as early as possible. Another thing I found interesting was writing low size data structures, I did this for the data we needed 
-                                to store a lot of. One of these types being the pixel data, I made a custom data type to pack all the peccary data in as few bytes as 
-                                possible.
-                                <br />
-								<h3>How it works:</h3>
-								<ol>
-									<li>All objects and tilesets are merged together into one image (the normal maps are also merged into a separate image).</li>
-									<li>For each light, we then go over each pixel in its range and calculate the light's strength, using the normal map to factor in the surface normal.</li>
-									<li>The individual lights strengths are added together, resulting in the total brightness.</li>
-									<li>We then apply any post-processing effects, like dithering and scanlines.</li>
-								</ol>
+                            <h1 class="major">GLSL Shader Rendering</h1>
+                             <p><span class="image left"><img src="images/RenderingProjectThumbnail.gif" /></span>	This is a simple 3 pass glsl based renderer that I made. It uses the brdf algorithm to do all the (non reflective) surface lighting.</p>
+                             <p>	The first pass uses the depth buffer from the lights perspective to make a shadow map, the second pass then calculates a reflection map for each reflective object, the final pass then does the brdf calcuation and final lighting.  </p>
+                             <div class="box alt fit">
+                                 <div class="row gtr-uniform">
+                                     <div class="col-8" style="margin-right: -8.35%;"><span class="image fit"><img src="images/SparkEffects.gif" style="max-width: 88%; margin-left: -20px; margin-right: -20px;" /> </span></div>
+                                     <div class="col-5"><span class="image"><img src="images/ShieldEffects.gif" style="max-width: 96.5%;" /></span></div>
+                                 </div>
+                             </div>
+                             <p style="margin-top: -2%;" align=center><i>Note: Due to GIF compression being lossy, all the GIFs have some artifacting that is not present when the shader is used in game.</i></p>
 
 								<h3>Code Sample</h3>
                                 <pre><code><pre style="font-family:monospace;color: rgb(216, 222, 233);font-weight: 400; "><span style="color: rgb(129, 161, 193); font-weight: 400;">constexpr</span> <span style="color: rgb(143, 188, 187); font-weight: 400;">float</span> degToRad = <span style="color: rgb(180, 142, 173); font-weight: 400;">0.01745329f</span>; <span style="color: rgb(108, 120, 145); font-weight: 400;">//Precomputed degrees to radians conversion ratio</span>
