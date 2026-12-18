@@ -37,6 +37,104 @@
                              <p style="margin-top: -2%;" align=center><i>Note: Due to GIF compression being lossy, all the GIFs have some artifacting that is not present in game.</i></p>
 
 								<h3>Code Sample</h3>
+                            <pre style="font-family:monospace;color: rgb(216, 222, 233); background-color: rgb(46, 52, 64); font-weight: 400; "><span style="color: rgb(136, 192, 208); font-weight: 400;">vec3 <span style="color: rgb(143, 188, 187); font-weight: 400;">LightingPixel</span><span style="color: rgb(216, 222, 233); font-weight: 400;">()</span>
+</span>{
+	<span style="color: rgb(143, 188, 187); font-weight: 400;">bool</span> isInShadow = <span style="color: rgb(129, 161, 193); font-weight: 400;">false</span>;
+	vec2 shadowIndex = shadowCoord.xy / shadowCoord.w;
+
+	<span style="color: rgb(129, 161, 193); font-weight: 400;">if</span>(shadowCoord.w &gt; <span style="color: rgb(180, 142, 173); font-weight: 400;">0</span> &amp;&amp; shadowIndex.x &gt;= <span style="color: rgb(180, 142, 173); font-weight: 400;">0</span> &amp;&amp; shadowIndex.x &lt;= <span style="color: rgb(180, 142, 173); font-weight: 400;">1</span> &amp;&amp; shadowIndex.y &gt;= <span style="color: rgb(180, 142, 173); font-weight: 400;">0</span> &amp;&amp; shadowIndex.y &lt;= <span style="color: rgb(180, 142, 173); font-weight: 400;">1</span>)
+	{
+		<span style="color: rgb(143, 188, 187); font-weight: 400;">float</span> lightDepth = <span style="color: rgb(143, 188, 187); font-weight: 400;">texture2D</span>(shadowMap, shadowIndex).w;
+		<span style="color: rgb(143, 188, 187); font-weight: 400;">float</span> pixelDepth = shadowCoord.w;
+		<span style="color: rgb(129, 161, 193); font-weight: 400;">if</span>(pixelDepth  &gt; lightDepth + <span style="color: rgb(180, 142, 173); font-weight: 400;">0.01f</span>)
+		{
+			 isInShadow = <span style="color: rgb(129, 161, 193); font-weight: 400;">true</span>;
+		}
+	}
+
+    vec2 uv = texCoord;
+
+	 <span style="color: rgb(76, 86, 106); font-weight: 400;">// Computes unit vector N (for lighting calc) and applies normal maps if present</span>
+	 vec3 N = <span style="color: rgb(143, 188, 187); font-weight: 400;">normalize</span>(normalVec);
+	 <span style="color: rgb(129, 161, 193); font-weight: 400;">if</span>(<span style="color: rgb(143, 188, 187); font-weight: 400;">textureSize</span>(normalMap, <span style="color: rgb(180, 142, 173); font-weight: 400;">0</span>) != <span style="color: rgb(143, 188, 187); font-weight: 400;">vec2</span>(<span style="color: rgb(180, 142, 173); font-weight: 400;">1</span>,<span style="color: rgb(180, 142, 173); font-weight: 400;">1</span>))
+	 {
+		 vec3 delta = <span style="color: rgb(143, 188, 187); font-weight: 400;">texture</span>(normalMap, uv).xyz;
+		 delta = delta * <span style="color: rgb(180, 142, 173); font-weight: 400;">2</span> - <span style="color: rgb(143, 188, 187); font-weight: 400;">vec3</span>(<span style="color: rgb(180, 142, 173); font-weight: 400;">1</span>,<span style="color: rgb(180, 142, 173); font-weight: 400;">1</span>,<span style="color: rgb(180, 142, 173); font-weight: 400;">1</span>);
+		 vec3 T = <span style="color: rgb(143, 188, 187); font-weight: 400;">normalize</span>(tanVec);
+		 vec3 B = <span style="color: rgb(143, 188, 187); font-weight: 400;">normalize</span>(<span style="color: rgb(143, 188, 187); font-weight: 400;">cross</span>(T,N));
+		 N = delta.x * T + delta.y * B + delta.z * N;
+	 }
+
+	 <span style="color: rgb(76, 86, 106); font-weight: 400;">// Computes unit vectors L and V (for lighting calc)</span>
+	 vec3 L = <span style="color: rgb(143, 188, 187); font-weight: 400;">normalize</span>(lightVec);
+	 vec3 V = <span style="color: rgb(143, 188, 187); font-weight: 400;">normalize</span>(eyeVec);
+	 
+	 <span style="color: rgb(76, 86, 106); font-weight: 400;">//handle special cases</span>
+	 <span style="color: rgb(129, 161, 193); font-weight: 400;">switch</span> (objectId)
+	 {
+		<span style="color: rgb(129, 161, 193); font-weight: 400;">case</span> skyId:
+		uv = <span style="color: rgb(143, 188, 187); font-weight: 400;">vec2</span>(-<span style="color: rgb(143, 188, 187); font-weight: 400;">atan</span>(V.y,V.x)/(<span style="color: rgb(180, 142, 173); font-weight: 400;">2</span>*PI), <span style="color: rgb(143, 188, 187); font-weight: 400;">acos</span>(V.z)/PI);
+		<span style="color: rgb(129, 161, 193); font-weight: 400;">return</span> <span style="color: rgb(143, 188, 187); font-weight: 400;">texture</span>(tex, uv).xyz;
+			<span style="color: rgb(129, 161, 193); font-weight: 400;">break</span>;
+		<span style="color: rgb(129, 161, 193); font-weight: 400;">case</span> seaId:
+		vec3 R = <span style="color: rgb(143, 188, 187); font-weight: 400;">normalize</span>(-(<span style="color: rgb(180, 142, 173); font-weight: 400;">2</span> * (<span style="color: rgb(143, 188, 187); font-weight: 400;">dot</span>(V,N)) * N - V));
+		uv = <span style="color: rgb(143, 188, 187); font-weight: 400;">vec2</span>(-<span style="color: rgb(143, 188, 187); font-weight: 400;">atan</span>(R.y,R.x)/(<span style="color: rgb(180, 142, 173); font-weight: 400;">2</span>*PI), <span style="color: rgb(143, 188, 187); font-weight: 400;">acos</span>(R.z)/PI); 
+		<span style="color: rgb(129, 161, 193); font-weight: 400;">return</span> <span style="color: rgb(143, 188, 187); font-weight: 400;">texture</span>(tex, uv).xyz;
+	 }
+
+     <span style="color: rgb(76, 86, 106); font-weight: 400;">// The lighting calculation</span>
+	 vec3 H = <span style="color: rgb(143, 188, 187); font-weight: 400;">normalize</span>(L+V);
+	 <span style="color: rgb(143, 188, 187); font-weight: 400;">float</span> LN = <span style="color: rgb(143, 188, 187); font-weight: 400;">max</span>(<span style="color: rgb(143, 188, 187); font-weight: 400;">dot</span>(L,N),<span style="color: rgb(180, 142, 173); font-weight: 400;">0.0</span>);
+	 <span style="color: rgb(143, 188, 187); font-weight: 400;">float</span> HN = <span style="color: rgb(143, 188, 187); font-weight: 400;">max</span>(<span style="color: rgb(143, 188, 187); font-weight: 400;">dot</span>(H,N),<span style="color: rgb(180, 142, 173); font-weight: 400;">0.0</span>);
+	 <span style="color: rgb(143, 188, 187); font-weight: 400;">float</span> LH = <span style="color: rgb(143, 188, 187); font-weight: 400;">max</span>(<span style="color: rgb(143, 188, 187); font-weight: 400;">dot</span>(L,H),<span style="color: rgb(180, 142, 173); font-weight: 400;">0.0</span>);
+
+	 vec4 color = <span style="color: rgb(143, 188, 187); font-weight: 400;">texture</span>(tex, uv);
+	 vec3 diffuseColor = diffuse;
+
+	 <span style="color: rgb(129, 161, 193); font-weight: 400;">if</span>(<span style="color: rgb(143, 188, 187); font-weight: 400;">textureSize</span>(tex, <span style="color: rgb(180, 142, 173); font-weight: 400;">0</span>) != <span style="color: rgb(143, 188, 187); font-weight: 400;">vec2</span>(<span style="color: rgb(180, 142, 173); font-weight: 400;">1</span>,<span style="color: rgb(180, 142, 173); font-weight: 400;">1</span>))
+	 {
+		<span style="color: rgb(129, 161, 193); font-weight: 400;">if</span>(objectId == lPicId)
+		{
+			diffuseColor = <span style="color: rgb(143, 188, 187); font-weight: 400;">vec3</span>(uv,<span style="color: rgb(180, 142, 173); font-weight: 400;">0</span>);
+		}
+		<span style="color: rgb(129, 161, 193); font-weight: 400;">else</span> <span style="color: rgb(129, 161, 193); font-weight: 400;">if</span> (objectId == rPicId)
+		{
+			diffuseColor = color.xyz * <span style="color: rgb(143, 188, 187); font-weight: 400;">vec3</span>(<span style="color: rgb(180, 142, 173); font-weight: 400;">1.5</span>,<span style="color: rgb(180, 142, 173); font-weight: 400;">1</span>,<span style="color: rgb(180, 142, 173); font-weight: 400;">1</span>);
+		}
+		<span style="color: rgb(129, 161, 193); font-weight: 400;">else</span>
+			diffuseColor = color.xyz;
+	 }
+
+	 vec3 F = specular + ((<span style="color: rgb(143, 188, 187); font-weight: 400;">vec3</span>(<span style="color: rgb(180, 142, 173); font-weight: 400;">1</span>,<span style="color: rgb(180, 142, 173); font-weight: 400;">1</span>,<span style="color: rgb(180, 142, 173); font-weight: 400;">1</span>) - specular) * <span style="color: rgb(143, 188, 187); font-weight: 400;">pow</span>(<span style="color: rgb(180, 142, 173); font-weight: 400;">1</span> - LH, <span style="color: rgb(180, 142, 173); font-weight: 400;">5</span>));
+	 <span style="color: rgb(143, 188, 187); font-weight: 400;">float</span> G = (<span style="color: rgb(180, 142, 173); font-weight: 400;">1</span> / <span style="color: rgb(143, 188, 187); font-weight: 400;">pow</span>(LH,<span style="color: rgb(180, 142, 173); font-weight: 400;">2</span>));
+	 <span style="color: rgb(143, 188, 187); font-weight: 400;">float</span> D = ((shininess + <span style="color: rgb(180, 142, 173); font-weight: 400;">2</span>) / (<span style="color: rgb(180, 142, 173); font-weight: 400;">2</span> * PI)) * <span style="color: rgb(143, 188, 187); font-weight: 400;">pow</span>(HN, shininess);
+	 vec3 BRDF = (diffuseColor / PI) + ((F * G * D) / <span style="color: rgb(180, 142, 173); font-weight: 400;">4</span>);
+
+	 vec3 reflectiveComponent = <span style="color: rgb(143, 188, 187); font-weight: 400;">vec3</span>(<span style="color: rgb(180, 142, 173); font-weight: 400;">1</span>);
+
+	 <span style="color: rgb(129, 161, 193); font-weight: 400;">if</span>(objectId == teapotId)
+	 {
+		vec3 R = <span style="color: rgb(180, 142, 173); font-weight: 400;">2</span> * <span style="color: rgb(143, 188, 187); font-weight: 400;">dot</span>(V,N) * N - V;
+		vec3 rOverLenR = R / <span style="color: rgb(143, 188, 187); font-weight: 400;">length</span>(R);
+
+		<span style="color: rgb(129, 161, 193); font-weight: 400;">if</span>(rOverLenR.z &gt; <span style="color: rgb(180, 142, 173); font-weight: 400;">0</span>)
+		{
+			vec2 reflectionUV = <span style="color: rgb(143, 188, 187); font-weight: 400;">vec2</span>((rOverLenR.x / (<span style="color: rgb(180, 142, 173); font-weight: 400;">1.0</span> + rOverLenR.z)) * <span style="color: rgb(180, 142, 173); font-weight: 400;">0.5</span> + <span style="color: rgb(180, 142, 173); font-weight: 400;">0.5</span>, (rOverLenR.y / (<span style="color: rgb(180, 142, 173); font-weight: 400;">1.0</span> + rOverLenR.z)) * <span style="color: rgb(180, 142, 173); font-weight: 400;">0.5</span> + <span style="color: rgb(180, 142, 173); font-weight: 400;">0.5</span>);
+			<span style="color: rgb(129, 161, 193); font-weight: 400;">return</span> <span style="color: rgb(143, 188, 187); font-weight: 400;">vec3</span>(<span style="color: rgb(143, 188, 187); font-weight: 400;">texture2D</span>(reflectionMapTop, reflectionUV));
+		}
+		<span style="color: rgb(129, 161, 193); font-weight: 400;">else</span>
+		{
+			vec2 reflectionUV = <span style="color: rgb(143, 188, 187); font-weight: 400;">vec2</span>((rOverLenR.x / (<span style="color: rgb(180, 142, 173); font-weight: 400;">1.0</span> - rOverLenR.z)) * <span style="color: rgb(180, 142, 173); font-weight: 400;">0.5</span> + <span style="color: rgb(180, 142, 173); font-weight: 400;">0.5</span>, (rOverLenR.y / (<span style="color: rgb(180, 142, 173); font-weight: 400;">1.0</span> - rOverLenR.z))  * <span style="color: rgb(180, 142, 173); font-weight: 400;">0.5</span> + <span style="color: rgb(180, 142, 173); font-weight: 400;">0.5</span>);
+			<span style="color: rgb(129, 161, 193); font-weight: 400;">return</span> <span style="color: rgb(143, 188, 187); font-weight: 400;">vec3</span>(<span style="color: rgb(143, 188, 187); font-weight: 400;">texture2D</span>(reflectionMapBottom, reflectionUV));
+		}
+	}
+
+	 <span style="color: rgb(129, 161, 193); font-weight: 400;">if</span>(!isInShadow)
+	 {
+		<span style="color: rgb(129, 161, 193); font-weight: 400;">return</span> (Ambient * diffuseColor) + Light * (LN) * BRDF;
+	 }
+	 <span style="color: rgb(129, 161, 193); font-weight: 400;">return</span>  Ambient * diffuseColor;
+}</pre>
                                 <pre><code><pre style="font-family:monospace;color: rgb(216, 222, 233);font-weight: 400; "><span style="color: rgb(129, 161, 193); font-weight: 400;">constexpr</span> <span style="color: rgb(143, 188, 187); font-weight: 400;">float</span> degToRad = <span style="color: rgb(180, 142, 173); font-weight: 400;">0.01745329f</span>; <span style="color: rgb(108, 120, 145); font-weight: 400;">//Precomputed degrees to radians conversion ratio</span>
 <span style="color: rgb(129, 161, 193); font-weight: 400;">constexpr</span> <span style="color: rgb(143, 188, 187); font-weight: 400;">float</span> OneOver255 = <span style="color: rgb(180, 142, 173); font-weight: 400;">0.00392156f</span>; <span style="color: rgb(108, 120, 145); font-weight: 400;">//Precompute 1 / 255 for conversion from 0 - 255 into 0 - 1</span>
 
