@@ -34,13 +34,7 @@
                             <h1 class="major">GLSL Shader Rendering</h1>
                              <p><span class="image left"><img src="images/RenderingProjectThumbnail.gif" /></span>	This is a simple 3 pass glsl based renderer that I made. It uses the brdf algorithm to do all the (non reflective) surface lighting.</p>
                              <p>	The first pass uses the depth buffer from the lights perspective to make a shadow map, the second pass then calculates a reflection map for each reflective object, the final pass then does the brdf calcuation and final lighting.  </p>
-                             <div class="box alt fit">
-                                 <div class="row gtr-uniform">
-                                     <div class="col-8" style="margin-right: -8.35%;"><span class="image fit"><img src="images/SparkEffects.gif" style="max-width: 88%; margin-left: -20px; margin-right: -20px;" /> </span></div>
-                                     <div class="col-5"><span class="image"><img src="images/ShieldEffects.gif" style="max-width: 96.5%;" /></span></div>
-                                 </div>
-                             </div>
-                             <p style="margin-top: -2%;" align=center><i>Note: Due to GIF compression being lossy, all the GIFs have some artifacting that is not present when the shader is used in game.</i></p>
+                             <p style="margin-top: -2%;" align=center><i>Note: Due to GIF compression being lossy, all the GIFs have some artifacting that is not present in game.</i></p>
 
 								<h3>Code Sample</h3>
                                 <pre><code><pre style="font-family:monospace;color: rgb(216, 222, 233);font-weight: 400; "><span style="color: rgb(129, 161, 193); font-weight: 400;">constexpr</span> <span style="color: rgb(143, 188, 187); font-weight: 400;">float</span> degToRad = <span style="color: rgb(180, 142, 173); font-weight: 400;">0.01745329f</span>; <span style="color: rgb(108, 120, 145); font-weight: 400;">//Precomputed degrees to radians conversion ratio</span>
