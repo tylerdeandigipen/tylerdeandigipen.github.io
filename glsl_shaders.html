@@ -37,7 +37,7 @@
                              <p style="margin-top: -2%;" align=center><i>Note: Due to GIF compression being lossy, all the GIFs have some artifacting that is not present in game.</i></p>
 
 								<h3>Code Sample</h3>
-                            <pre style="font-family:monospace;color: rgb(216, 222, 233); background-color: rgb(46, 52, 64); font-weight: 400; "><span style="color: rgb(136, 192, 208); font-weight: 400;">vec3 <span style="color: rgb(143, 188, 187); font-weight: 400;">LightingPixel</span><span style="color: rgb(216, 222, 233); font-weight: 400;">()</span>
+                            <pre><code><pre style="font-family:monospace;color: rgb(216, 222, 233); background-color: rgb(46, 52, 64); font-weight: 400; "><span style="color: rgb(136, 192, 208); font-weight: 400;">vec3 <span style="color: rgb(143, 188, 187); font-weight: 400;">LightingPixel</span><span style="color: rgb(216, 222, 233); font-weight: 400;">()</span>
 </span>{
 	<span style="color: rgb(143, 188, 187); font-weight: 400;">bool</span> isInShadow = <span style="color: rgb(129, 161, 193); font-weight: 400;">false</span>;
 	vec2 shadowIndex = shadowCoord.xy / shadowCoord.w;
@@ -135,7 +135,8 @@
 	 }
 	 <span style="color: rgb(129, 161, 193); font-weight: 400;">return</span>  Ambient * diffuseColor;
 }</pre>
-                                <pre><code><pre style="font-family:monospace;color: rgb(216, 222, 233);font-weight: 400; "><span style="color: rgb(129, 161, 193); font-weight: 400;">constexpr</span> <span style="color: rgb(143, 188, 187); font-weight: 400;">float</span> degToRad = <span style="color: rgb(180, 142, 173); font-weight: 400;">0.01745329f</span>; <span style="color: rgb(108, 120, 145); font-weight: 400;">//Precomputed degrees to radians conversion ratio</span>
+ </code></pre>     
+                            <pre><code><pre style="font-family:monospace;color: rgb(216, 222, 233);font-weight: 400; "><span style="color: rgb(129, 161, 193); font-weight: 400;">constexpr</span> <span style="color: rgb(143, 188, 187); font-weight: 400;">float</span> degToRad = <span style="color: rgb(180, 142, 173); font-weight: 400;">0.01745329f</span>; <span style="color: rgb(108, 120, 145); font-weight: 400;">//Precomputed degrees to radians conversion ratio</span>
 <span style="color: rgb(129, 161, 193); font-weight: 400;">constexpr</span> <span style="color: rgb(143, 188, 187); font-weight: 400;">float</span> OneOver255 = <span style="color: rgb(180, 142, 173); font-weight: 400;">0.00392156f</span>; <span style="color: rgb(108, 120, 145); font-weight: 400;">//Precompute 1 / 255 for conversion from 0 - 255 into 0 - 1</span>
 
 
